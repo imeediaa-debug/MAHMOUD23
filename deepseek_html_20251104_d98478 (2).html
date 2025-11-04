@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>جدول جميع أصناف الحلويات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #f7f5f9;
+      --purple: #6c5ce7;
+      --purple-light: #8b7aec;
+      --muted: #6b7280;
+      --card: #fff;
+      --shadow: 0 10px 30px rgba(11, 22, 40, 0.08);
+      --shadow-hover: 0 15px 35px rgba(108, 92, 231, 0.15);
+    }
+    
+    *{box-sizing:border-box; margin:0; padding:0;}
+    
+    body{
+      margin:0;
+      font-family:'Tajawal', sans-serif;
+      background:var(--bg);
+      color:#222;
+      overflow-x: hidden;
+    }
+    
+    header{
+      background: linear-gradient(135deg, var(--purple), #8b7aec);
+      color:#fff;
+      padding:18px;
+      text-align:center;
+      font-weight:700;
+      font-size:1.5rem;
+      box-shadow: 0 4px 12px rgba(108, 92, 231, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+      animation: shimmer 3s infinite linear;
+    }
+    
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    
+    .controls{
+      display:flex;
+      justify-content:center;
+      gap:20px;
+      padding:20px;
+      background: linear-gradient(to bottom, #f0eefd, #f7f5f9);
+      border-bottom: 1px solid #e6e6ea;
+      flex-wrap: wrap;
+    }
+    
+    .control-group{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    
+    #increasePercent{
+      width:100px;
+      padding:10px;
+      border-radius:10px;
+      border:2px solid #e6e6ea;
+      text-align:center;
+      font-weight:600;
+      transition: all 0.3s ease;
+    }
+    
+    #increasePercent:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+      outline: none;
+    }
+    
+    #search{
+      width:300px;
+      padding:12px 18px;
+      border-radius:12px;
+      border:2px solid #e6e6ea;
+      font-family: 'Tajawal', sans-serif;
+      transition: all 0.3s ease;
+    }
+    
+    #search:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+      outline: none;
+    }
+    
+    .container{
+      padding:22px;
+      min-height:300px;
+    }
+    
+    .table-container {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-top: 20px;
+    }
+    
+    .sweets-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .sweets-table th {
+      background: var(--purple);
+      color: white;
+      padding: 16px 12px;
+      text-align: right;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    
+    .sweets-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #e6e6ea;
+      text-align: right;
+      vertical-align: middle;
+    }
+    
+    .sweets-table tr {
+      transition: all 0.3s ease;
+    }
+    
+    .sweets-table tr:hover {
+      background: #f9f7ff;
+    }
+    
+    .sweets-table tr.category-row {
+      background: #f0eefd;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--purple);
+    }
+    
+    .sweets-table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .category-header {
+      padding: 12px 16px;
+      background: linear-gradient(135deg, var(--purple), #8b7aec);
+      color: white;
+      font-weight: 700;
+      font-size: 1.2rem;
+      border-radius: 8px 8px 0 0;
+    }
+    
+    .thumb-cell {
+      width: 80px;
+    }
+    
+    .thumb{
+      width:70px;
+      height:60px;
+      border-radius:8px;
+      overflow:hidden;
+      background:#f3f4f6;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+    
+    .thumb img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    
+    .add-img-btn{
+      position:absolute;
+      bottom:4px;
+      left:50%;
+      transform:translateX(-50%);
+      background:var(--purple);
+      color:#fff;
+      border:none;
+      padding:4px 8px;
+      border-radius:6px;
+      cursor:pointer;
+      font-weight:600;
+      font-size: 0.7rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      opacity: 0;
+    }
+    
+    .thumb:hover .add-img-btn {
+      opacity: 1;
+    }
+    
+    .add-img-btn:hover {
+      background: var(--purple-light);
+      transform: translateX(-50%) scale(1.05);
+    }
+    
+    .name-cell {
+      min-width: 180px;
+    }
+    
+    .name-ar, .name-en {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .name-en {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    
+    .desc-cell {
+      min-width: 250px;
+      max-width: 300px;
+    }
+    
+    .desc-ar, .desc-en {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+    
+    .desc-en {
+      color: var(--muted);
+    }
+    
+    .price-cell {
+      min-width: 150px;
+    }
+    
+    .price{
+      color:var(--purple);
+      font-weight:700;
+      margin-bottom: 4px;
+    }
+    
+    .actions-cell {
+      min-width: 180px;
+    }
+    
+    .btns{
+      display:flex;
+      gap:8px;
+    }
+    
+    .copy-btn, .edit-btn, .save-btn{
+      padding:8px 12px;
+      border-radius:8px;
+      border:none;
+      cursor:pointer;
+      font-weight:600;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      font-size: 0.8rem;
+    }
+    
+    .copy-btn{
+      background:#f3f3f6;
+      color:var(--purple);
+    }
+    
+    .copy-btn:hover {
+      background: #e8e8f0;
+      box-shadow: 0 4px 8px rgba(108, 92, 231, 0.15);
+    }
+    
+    .edit-btn{
+      background:#9575cd;
+      color:#fff;
+    }
+    
+    .edit-btn:hover {
+      background: #a286d6;
+      box-shadow: 0 4px 8px rgba(149, 117, 205, 0.3);
+    }
+    
+    .save-btn {
+      background: #4caf50;
+      color: #fff;
+    }
+    
+    .save-btn:hover {
+      background: #66bb6a;
+      box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+    }
+    
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--purple);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.4s ease;
+      z-index: 1000;
+    }
+    
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    
+    /* Edit mode styles */
+    .editable {
+      border: 2px dashed #9575cd;
+      background: #f9f7ff !important;
+      padding: 6px 8px;
+      cursor: text;
+      border-radius: 6px;
+    }
+    
+    .editable:focus {
+      outline: none;
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+    }
+    
+    /* responsive */
+    @media (max-width: 1024px) {
+      .sweets-table {
+        min-width: 900px;
+      }
+      
+      .container {
+        overflow-x: auto;
+      }
+    }
+    
+    @media (max-width:768px){
+      .controls{flex-direction: column; align-items: center;}
+      .control-group{justify-content: center;}
+    }
+    
+    @media (max-width:600px){
+      #search{width:90%}
+    }
+  </style>
+</head>
+<body>
+  <header>جدول جميع أصناف الحلويات</header>
+
+  <div class="controls">
+    <div class="control-group">
+      <label for="increasePercent">نسبة الزيادة (%)</label>
+      <input id="increasePercent" type="number" value="10" min="-99" max="999"/>
+    </div>
+    <div class="control-group">
+      <input id="search" placeholder="ابحث بالاسم العربي أو الإنجليزي..." />
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="table-container">
+      <table class="sweets-table" id="sweetsTable">
+        <thead>
+          <tr>
+            <th class="thumb-cell">الصورة</th>
+            <th class="name-cell">الاسم</th>
+            <th class="desc-cell">الوصف</th>
+            <th class="price-cell">الأسعار</th>
+            <th class="actions-cell">الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- سيتم ملء الجدول بالبيانات عبر JavaScript -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // البيانات الكاملة لجميع الفئات والمنتجات
+    const data = {
+      "أسر منتجة":[
+        {id:1,name:"أسرة ام حنان",nameEn:"Umm Hanan Family",price:38},
+        {id:2,name:"سوشي",nameEn:"Sushi",price:28},
+        {id:3,name:"حلا اوريو - رشة سكر",nameEn:"Oreo Dessert - Rashat Sukkar",price:12},
+        {id:4,name:"حلا لاتيه - رشة سكر",nameEn:"Latte Dessert - Rashat Sukkar",price:12},
+        {id:5,name:"تارت لوتس كبير - رشة سكر",nameEn:"Large Lotus Tart - Rashat Sukkar",price:46},
+        {id:6,name:"تارت لوتس وسط - رشة سكر",nameEn:"Medium Lotus Tart - Rashat Sukkar",price:35}
+      ],
+      "حلويات المذاق العربي":[
+        {id:7,name:"المذاق العربي بيتي فور كبير",nameEn:"Al-Mathaq Al-Arabi Petit Four Large",price:96},
+        {id:8,name:"المذاق العربي بيتي فور بالفستق كبير",nameEn:"Al-Mathaq Al-Arabi Pistachio Petit Four Large",price:110},
+        {id:9,name:"بيتي فور المذاق العربي بالشوكولاتة كبير",nameEn:"Al-Mathaq Al-Arabi Chocolate Petit Four Large",price:95},
+        {id:10,name:"بيتي فور المذاق العربي كبير",nameEn:"Al-Mathaq Al-Arabi Petit Four Large",price:93},
+        {id:11,name:"بيتي فور شوكولاتة صغير المذاق العربي",nameEn:"Al-Mathaq Al-Arabi Small Chocolate Petit Four",price:46},
+        {id:12,name:"بقلاوة المذاق العربي كبير",nameEn:"Al-Mathaq Al-Arabi Baklava Large",price:115},
+        {id:13,name:"بقلاوة المذاق العربي صغير",nameEn:"Al-Mathaq Al-Arabi Baklava Small",price:60},
+        {id:14,name:"بقلاوة مكعبات المذاق العربي",nameEn:"Al-Mathaq Al-Arabi Baklava Cubes",price:70}
+      ],
+      "حلويات متنوعة":[
+        {id:15,name:"كوايت شوكولاتة",nameEn:"Quiet Chocolate",price:75},
+        {id:16,name:"فهدة كيوبز صغير",nameEn:"Fahda Cubes Small",price:88},
+        {id:17,name:"كاجو ميرا سويت",nameEn:"Cashew Mira Sweet",price:45},
+        {id:18,name:"بريلينت كونيك",nameEn:"Brilliant Conic",price:93}
+      ],
+      "حلويات مستوردة":[
+        {id:19,name:"بطاطس عمان ١٠٠ غرام",nameEn:"Oman Potato 100g",price:7},
+        {id:20,name:"بطاطس عمان ٥٠ غرام",nameEn:"Oman Potato 50g",price:4},
+        {id:21,name:"بطاطس عمان علب صغير",nameEn:"Oman Potato Small Box",price:4},
+        {id:22,name:"بطاطس عمان علب كبير",nameEn:"Oman Potato Large Box",price:10},
+        {id:23,name:"بطاطس سلاطة",nameEn:"Salad Potato",price:7}
+      ]
+    };
+
+    // الأوصاف لكل منتج
+    const descriptions = {
+      1: { descAr: "منتج أسري مميز من أسرة أم حنان، يعكس المهارات اليدوية والوصفات التقليدية الموروثة.", descEn: "Distinctive family product from Umm Hanan family, reflecting handmade skills and traditional inherited recipes." },
+      2: { descAr: "سوشي حلو بطريقة مبتكرة تجمع بين النكهات الشرقية والأساليب الحديثة في تقديم الحلويات.", descEn: "Sweet sushi in an innovative way combining oriental flavors with modern dessert presentation techniques." },
+      3: { descAr: "حلا أوريو بنكهة البسكويت الشهير مع طبقات من الكريمة، برشة سكر تضيف لمسة حلاوة إضافية.", descEn: "Oreo dessert with the famous biscuit flavor and cream layers, with a sprinkle of sugar adding an extra touch of sweetness." },
+      4: { descAr: "حلا لاتيه بنكهة القهوة بالحليب، برشة سكر تزيد من حلاوته وتناسب محبي القهوة.", descEn: "Latte dessert with coffee and milk flavor, a sprinkle of sugar increases its sweetness and suits coffee lovers." },
+      5: { descAr: "تارت لوتس كبير بحشوة كريمة لوتس وفوقها بسكويت لوتس، تحفة حلويات لا تقاوم.", descEn: "Large lotus tart with lotus cream filling and lotus biscuit on top, an irresistible pastry masterpiece." },
+      6: { descAr: "تارت لوتس وسط بنفس الجودة والنكهة، حجم مناسب للاستهلاك الفردي والعائلات الصغيرة.", descEn: "Medium lotus tart with the same quality and flavor, suitable size for individual consumption and small families." },
+      7: { descAr: "بيتي فور المذاق العربي بجودة فائقة وحشوات متنوعة، يعكس روعة الحلويات العربية الأصيلة.", descEn: "Al-Mathaq Al-Arabi petit four with superior quality and various fillings, reflecting the splendor of authentic Arabic sweets." },
+      8: { descAr: "بيتي فور بالفستق الحلبي الممتاز، يجمع بين نعومة العجينة وطراوة الحشوة الغنية بنكهة الفستق.", descEn: "Petit four with premium Aleppo pistachios, combining dough softness with the richness of pistachio-flavored filling." },
+      9: { descAr: "بيتي فور شوكولاتة بجودة عالية ونكهة غنية، يناسب محبي الشوكولاتة والحلويات معاً.", descEn: "Chocolate petit four with high quality and rich flavor, suitable for chocolate and dessert lovers alike." },
+      10: { descAr: "بيتي فور المذاق العربي الكلاسيكي، يحافظ على النكهات التقليدية مع جودة التصنيع الحديث.", descEn: "Classic Al-Mathaq Al-Arabi petit four, maintaining traditional flavors with modern manufacturing quality." },
+      11: { descAr: "بيتي فور شوكولاتة صغير الحجم، مثالي للوجبات الفردية والهدايا الصغيرة.", descEn: "Small chocolate petit four, ideal for individual meals and small gifts." },
+      12: { descAr: "بقلاوة المذاق العربي الكبيرة بطبقات رقيقة ومكسرات فاخرة، تحفة من تحف الحلويات الشرقية.", descEn: "Large Al-Mathaq Al-Arabi baklava with thin layers and premium nuts, a masterpiece of oriental sweets." },
+      13: { descAr: "بقلاوة المذاق العربي الصغيرة، نفس الجودة في حجم مناسب للاستهلاك اليومي.", descEn: "Small Al-Mathaq Al-Arabi baklava, same quality in a size suitable for daily consumption." },
+      14: { descAr: "بقلاوة مكعبات سهلة التقديم والقطع، مثالية للحفلات والمناسبات الاجتماعية.", descEn: "Baklava cubes easy to serve and cut, ideal for parties and social occasions." },
+      15: { descAr: "كوايت شوكولاتة بتركيبة فريدة تجمع بين هشاشة البسكويت ونعومة الشوكولاتة، تجربة استثنائية.", descEn: "Quiet chocolate with a unique composition combining biscuit crispness and chocolate smoothness, an exceptional experience." },
+      16: { descAr: "فهدة كيوبز بمكعبات الشوكولاتة الغنية بالنكهات، تصميم أنيق يناسب المناسبات الخاصة.", descEn: "Fahda cubes with chocolate cubes rich in flavors, elegant design suitable for special occasions." },
+      17: { descAr: "كاجو ميرا سويت بمكسرات الكاجو المحمصة والشوكولاتة، مزيج رائع من القرمشة والحلاوة.", descEn: "Cashew Mira Sweet with roasted cashew nuts and chocolate, a wonderful combination of crunchiness and sweetness." },
+      18: { descAr: "بريلينت كونيك بتصميم مخروطي فريد ونكهة شوكولاتة غنية، يحظى بإعجاب جميع الأعمار.", descEn: "Brilliant Conic with unique conical design and rich chocolate flavor, admired by all ages." },
+      19: { descAr: "بطاطس عمانية مقرمشة بنكهة الأصلية، منتج مستورد بجودة عالية ونكهة مميزة.", descEn: "Crispy Omani potatoes with original flavor, imported product with high quality and distinctive taste." },
+      20: { descAr: "بطاطس عمانية بحجم صغير 50 جرام، مناسبة للاستهلاك الفردي والوجبات الخفيفة.", descEn: "Omani potatoes in small 50g size, suitable for individual consumption and snacks." },
+      21: { descAr: "بطاطس عمانية في علب صغيرة الحجم، عملية للحفظ والتخزين والنقل.", descEn: "Omani potatoes in small boxes, practical for storage and transportation." },
+      22: { descAr: "بطاطس عمانية في علب كبيرة، اقتصادية للعائلات والاستهلاك الجماعي.", descEn: "Omani potatoes in large boxes, economical for families and collective consumption." },
+      23: { descAr: "بطاطس سلاطة بنكهة خفيفة ومنعشة، مثالية لتناولها كوجبة خفيفة في أي وقت.", descEn: "Salad potatoes with a light and refreshing flavor, ideal for eating as a snack at any time." }
+    };
+
+    // حفظ البيانات في localStorage
+    function saveData() {
+      localStorage.setItem('sweetsData', JSON.stringify(data));
+      localStorage.setItem('sweetsDescriptions', JSON.stringify(descriptions));
+    }
+
+    // تحميل البيانات من localStorage إذا كانت موجودة
+    function loadData() {
+      const savedData = localStorage.getItem('sweetsData');
+      const savedDescriptions = localStorage.getItem('sweetsDescriptions');
+      
+      if (savedData && savedDescriptions) {
+        return {
+          data: JSON.parse(savedData),
+          descriptions: JSON.parse(savedDescriptions)
+        };
+      } else {
+        // حفظ البيانات الافتراضية لأول مرة
+        saveData();
+        return { data, descriptions };
+      }
+    }
+
+    // تهيئة التطبيق
+    document.addEventListener('DOMContentLoaded', function() {
+      const { data: loadedData, descriptions: loadedDescriptions } = loadData();
+
+      const tableBody = document.getElementById('tableBody');
+      const percentEl = document.getElementById('increasePercent');
+      const searchEl = document.getElementById('search');
+      const toastEl = document.getElementById('toast');
+
+      // عرض جميع البيانات في الجدول
+      function renderTable(q = '') {
+        tableBody.innerHTML = '';
+        const percent = parseFloat(percentEl.value) || 0;
+
+        Object.keys(loadedData).forEach(cat => {
+          // إضافة صف الفئة
+          const categoryRow = document.createElement('tr');
+          categoryRow.className = 'category-row';
+          categoryRow.innerHTML = `
+            <td colspan="5" class="category-header">${cat}</td>
+          `;
+          tableBody.appendChild(categoryRow);
+
+          // إضافة منتجات الفئة
+          loadedData[cat].forEach((item, index) => {
+            const textMatch = (item.name + ' ' + item.nameEn).toLowerCase();
+            if (q && !textMatch.includes(q)) return;
+
+            const increased = (item.price * (1 + percent / 100));
+            const row = document.createElement('tr');
+            
+            // الحصول على الوصف المناسب للمنتج
+            const productDesc = loadedDescriptions[item.id] || {
+              descAr: "حلوى لذيذة ومميزة مصنوعة بعناية من مكونات عالية الجودة",
+              descEn: "Delicious premium dessert crafted with high-quality ingredients"
+            };
+            
+            // بناء HTML الداخلي للصف
+            row.innerHTML = `
+              <td class="thumb-cell">
+                <div class="thumb">
+                  <img src="https://via.placeholder.com/600x360/6c5ce7/ffffff?text=${encodeURIComponent(item.name)}" alt="${item.name}" data-id="${item.id}">
+                  <button class="add-img-btn" data-id="${item.id}">إضافة صورة</button>
+                </div>
+              </td>
+              <td class="name-cell">
+                <div class="name-ar">${escapeHtml(item.name)}</div>
+                <div class="name-en">${escapeHtml(item.nameEn)}</div>
+                <div class="item-id">رقم المنتج: ${item.id}</div>
+              </td>
+              <td class="desc-cell">
+                <div class="desc-ar">${escapeHtml(productDesc.descAr)}</div>
+                <div class="desc-en">${escapeHtml(productDesc.descEn)}</div>
+              </td>
+              <td class="price-cell">
+                <div class="price">السعر الحقيقي: ${item.price.toFixed(2)} ر.س</div>
+                <div class="price">السعر بعد الزيادة: ${increased.toFixed(2)} ر.س</div>
+              </td>
+              <td class="actions-cell">
+                <div class="btns">
+                  <button class="copy-btn" data-copy="${escapeAttr(item.name)}">نسخ الاسم</button>
+                  <button class="edit-btn" data-edit="${item.id}">تعديل المنتج</button>
+                </div>
+              </td>
+            `;
+            tableBody.appendChild(row);
+            
+            // تأثير ظهور متدرج
+            setTimeout(() => {
+              row.style.opacity = 0;
+              row.style.transform = 'translateX(20px)';
+              row.style.transition = 'all 0.5s ease';
+              setTimeout(() => {
+                row.style.opacity = 1;
+                row.style.transform = 'translateX(0)';
+              }, 10);
+            }, index * 50);
+          });
+        });
+
+        // إرفاق المستمعين للأحداث
+        attachTableListeners();
+      }
+
+      // البحث
+      searchEl.addEventListener('input', () => {
+        const q = searchEl.value.trim().toLowerCase();
+        renderTable(q);
+      });
+
+      // تغيير النسبة المئوية
+      percentEl.addEventListener('input', () => {
+        const q = searchEl.value.trim().toLowerCase();
+        renderTable(q);
+      });
+
+      function attachTableListeners() {
+        // أزرار إضافة الصور
+        document.querySelectorAll('.add-img-btn').forEach(btn => {
+          if (btn._bound) return;
+          btn._bound = true;
+          btn.addEventListener('click', () => {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.onchange = e => {
+              const f = e.target.files[0];
+              if (!f) return;
+              const url = URL.createObjectURL(f);
+              const row = btn.closest('tr');
+              const img = row.querySelector('img');
+              img.src = url;
+              showToast('تم رفع الصورة بنجاح');
+            };
+            fileInput.click();
+          });
+        });
+
+        // أزرار النسخ
+        document.querySelectorAll('.copy-btn').forEach(b => {
+          if (b._bound) return;
+          b._bound = true;
+          b.addEventListener('click', () => {
+            const text = b.getAttribute('data-copy') || '';
+            navigator.clipboard.writeText(text);
+            showToast('تم نسخ الاسم بنجاح');
+            b.textContent = 'تم النسخ';
+            setTimeout(() => b.textContent = 'نسخ الاسم', 1500);
+          });
+        });
+
+        // تعديل المنتج
+        document.querySelectorAll('.edit-btn').forEach(b => {
+          if (b._bound) return;
+          b._bound = true;
+          b.addEventListener('click', () => {
+            const id = parseInt(b.getAttribute('data-edit'));
+            let targetCat = null;
+            let item = null;
+            
+            for (const c of Object.keys(loadedData)) {
+              const found = loadedData[c].find(x => x.id === id);
+              if (found) { targetCat = c; item = found; break; }
+            }
+            
+            if (!item) return showToast('لم يتم العثور على المنتج', 'error');
+            
+            // تفعيل وضع التعديل
+            const row = b.closest('tr');
+            const nameAr = row.querySelector('.name-ar');
+            const nameEn = row.querySelector('.name-en');
+            const descAr = row.querySelector('.desc-ar');
+            const descEn = row.querySelector('.desc-en');
+            
+            // حفظ النص الأصلي
+            const originalNameAr = nameAr.textContent;
+            const originalNameEn = nameEn.textContent;
+            const originalDescAr = descAr.textContent;
+            const originalDescEn = descEn.textContent;
+            
+            // جعل الحقول قابلة للتعديل
+            nameAr.contentEditable = true;
+            nameEn.contentEditable = true;
+            descAr.contentEditable = true;
+            descEn.contentEditable = true;
+            
+            // إضافة كلاس التعديل
+            nameAr.classList.add('editable');
+            nameEn.classList.add('editable');
+            descAr.classList.add('editable');
+            descEn.classList.add('editable');
+            
+            // تغيير زر التعديل إلى زر الحفظ
+            b.textContent = 'حفظ';
+            b.classList.remove('edit-btn');
+            b.classList.add('save-btn');
+            
+            // إضافة زر الإلغاء
+            const cancelBtn = document.createElement('button');
+            cancelBtn.textContent = 'إلغاء';
+            cancelBtn.className = 'copy-btn';
+            cancelBtn.style.marginRight = '8px';
+            cancelBtn.addEventListener('click', () => {
+              // إعادة النص الأصلي
+              nameAr.textContent = originalNameAr;
+              nameEn.textContent = originalNameEn;
+              descAr.textContent = originalDescAr;
+              descEn.textContent = originalDescEn;
+              
+              // إلغاء وضع التعديل
+              exitEditMode(row, b, cancelBtn);
+            });
+            
+            b.parentNode.insertBefore(cancelBtn, b);
+            
+            // التركيز على أول حقل
+            nameAr.focus();
+            
+            // تغيير حدث الزر إلى الحفظ
+            b.removeEventListener('click', arguments.callee);
+            b.addEventListener('click', function saveHandler() {
+              // تحديث البيانات
+              item.name = nameAr.textContent;
+              item.nameEn = nameEn.textContent;
+              
+              // تحديث الأوصاف
+              loadedDescriptions[item.id] = {
+                descAr: descAr.textContent,
+                descEn: descEn.textContent
+              };
+              
+              // حفظ البيانات في localStorage
+              saveData();
+              
+              // إلغاء وضع التعديل
+              exitEditMode(row, b, cancelBtn);
+              
+              showToast('تم حفظ التغييرات بنجاح');
+              
+              // إعادة ربط حدث التعديل
+              b.removeEventListener('click', saveHandler);
+              b.addEventListener('click', arguments.callee);
+            });
+          });
+        });
+      }
+
+      function exitEditMode(row, saveBtn, cancelBtn) {
+        const nameAr = row.querySelector('.name-ar');
+        const nameEn = row.querySelector('.name-en');
+        const descAr = row.querySelector('.desc-ar');
+        const descEn = row.querySelector('.desc-en');
+        
+        // إلغاء وضع التعديل
+        nameAr.contentEditable = false;
+        nameEn.contentEditable = false;
+        descAr.contentEditable = false;
+        descEn.contentEditable = false;
+        
+        // إزالة كلاس التعديل
+        nameAr.classList.remove('editable');
+        nameEn.classList.remove('editable');
+        descAr.classList.remove('editable');
+        descEn.classList.remove('editable');
+        
+        // إعادة زر الحفظ إلى زر التعديل
+        saveBtn.textContent = 'تعديل المنتج';
+        saveBtn.classList.remove('save-btn');
+        saveBtn.classList.add('edit-btn');
+        
+        // إزالة زر الإلغاء
+        if (cancelBtn && cancelBtn.parentNode) {
+          cancelBtn.parentNode.removeChild(cancelBtn);
+        }
+      }
+
+      // وظائف مساعدة
+      function escapeHtml(s) {
+        if (!s) return '';
+        return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      }
+      
+      function escapeAttr(s) {
+        if (!s) return '';
+        return s.replace(/"/g, '&quot;');
+      }
+      
+      // عرض إشعار
+      function showToast(message, type = 'success') {
+        toastEl.textContent = message;
+        toastEl.className = `toast ${type}`;
+        toastEl.classList.add('show');
+        
+        setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 3000);
+      }
+
+      // العرض الأولي
+      renderTable();
+    });
+  </script>
+</body>
+</html>
